@@ -1,0 +1,26 @@
+name: meteogalicia
+on:
+  schedule:
+    - cron: "10 * * * *"        # cada hora no minuto 10 (UTC)
+  workflow_dispatch:             # botón para lanzalo a man
+concurrency:
+  group: meteogalicia            # nunca dúas execucións á vez
+  cancel-in-progress: false
+jobs:
+  descargar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip               # acelera a instalación nas seguintes execucións
+      - run: pip install -r requirements.txt
+      - run: python extractor.py
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+          SNOWFLAKE_TOKEN: ${{ secrets.SNOWFLAKE_TOKEN }}
